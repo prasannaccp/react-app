@@ -19,7 +19,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1>Dashboard</h1>
+      <h1 className="text-3xl font-bold">Dashboard</h1>
       <p>Welcome {user.email}</p>
       <Link href="/dashboard/create-quote" style={{marginRight:"20px"}}>Create Quote</Link>
       <Link href="/dashboard/quotes">View Quotes</Link>

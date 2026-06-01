@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/authService";
+import { validateEmail, validatePassword } from "@/lib/validation";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -14,38 +15,41 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
 
 
-  const handleRegister = () => {
-    setError("");
+  const handleRegister = async () => {
+  setError("");
 
-    // basic validation (frontend only)
-    if (!email || !password) {
-      setError("Email and password are required");
-      return;
-    }
+  const emailError = validateEmail(email, "register");
+const passwordError = validatePassword(password, "register");
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
+  if (emailError || passwordError) {
+    setError(emailError || passwordError || "");
+    return;
+  }
 
-    //call backend API here
-    authService.register(email, password);
-    console.log("Registering user:", { email, password });
+  if (password !== confirmPassword) {
+    setError("Passwords do not match");
+    return;
+  }
 
-    // simulate success redirect
+  try {
+    await authService.register(email, password);
+
     router.push("/login");
-  };
+  } catch (err) {
+    setError("Registration failed. Try again.");
+  }
+};
 
   return (
-    <div style={styles.container}>
-      <h1>Register</h1>
-
+    <div className="form-container" style={styles.container}>
+       <h1 className="text-3xl font-bold">Register</h1>
       <input
         placeholder="Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         style={styles.input}
       />
+      {error && <p style={{ color: "red" }}>{error}</p>}
 
       <input
         type="password"
@@ -54,7 +58,7 @@ export default function RegisterPage() {
         onChange={(e) => setPassword(e.target.value)}
         style={styles.input}
       />
-
+      {error && <p style={{ color: "red" }}>{error}</p>}
       <input
         type="password"
         placeholder="Confirm Password"
@@ -62,10 +66,14 @@ export default function RegisterPage() {
         onChange={(e) => setConfirmPassword(e.target.value)}
         style={styles.input}
       />
-
       {error && <p style={styles.error}>{error}</p>}
 
-      <button onClick={handleRegister} style={styles.button}>
+      <button
+      className={`btn ${!email || !password || !confirmPassword ? "opacity-50 cursor-not-allowed" : ""}`}
+      style={styles.button}
+        onClick={handleRegister}
+        disabled={!email || !password || !confirmPassword}
+      >
         Create Account
       </button>
     </div>

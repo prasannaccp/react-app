@@ -1,4 +1,4 @@
-// import "./globals.css";
+import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import { AuthProvider } from "@/context/AuthContext";
 import { QuoteProvider } from "@/context/QuoteContext";
@@ -14,7 +14,7 @@ export default function RootLayout({
        <AuthProvider>
         <QuoteProvider>
           <Navbar />
-          {children}
+           <main>{children}</main>
         </QuoteProvider>
       </AuthProvider>
       </body>

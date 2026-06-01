@@ -26,10 +26,15 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
 
   // GET
   const fetchQuotes = async () => {
-    setLoading(true);
-    const data = await quoteService.getQuotes();
-    setQuotes(data);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const data = await quoteService.getQuotes();
+      setQuotes(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // CREATE

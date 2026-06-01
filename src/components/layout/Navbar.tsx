@@ -1,25 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
+import { AuthContext } from "@/context/AuthContext";
+import { useContext } from "react";
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const context= useContext(AuthContext);
+  if (!context) {
+    return <div>No Auth Provider Found</div>;
+  }
+
+  const {user, logout} = context;
 
   return (
-    <nav style={{ display: "flex", gap: "10px", padding: "10px" }}>
-      <Link href="/">Home</Link>
-      <Link href="/dashboard">Dashboard</Link>
+    <nav style={styles.nav}>
+      <div style={styles.left}>
+        <Link href="/" style={styles.link}>Home</Link>
+        <Link href="/dashboard" style={styles.link}>Dashboard</Link>
+      </div>
 
-      {!user ? (
-        <Link href="/login">Login</Link>
-      ) : (
-        <>
-        <Link href="/register">Register</Link>
-        <button onClick={logout}>Logout</button>
-        </>
-      )}
-      {user && <span>Hi, {user.email}</span>}
+      <div style={styles.right}>
+        {!user ? (
+          <>
+            <Link href="/login" style={styles.link}>Login</Link>
+          </>
+        ) : (
+          <>
+            <span>Hi, {user.email}</span>
+            <button onClick={logout}>Logout</button>
+          </>
+        )}
+      </div>
     </nav>
   );
 }
@@ -28,23 +39,24 @@ const styles = {
   nav: {
     display: "flex",
     justifyContent: "space-between",
+    alignItems: "center",
     padding: "15px 20px",
     borderBottom: "1px solid #ddd",
   },
-  logo: {
-    fontWeight: "bold",
+
+  left: {
+    display: "flex",
+    gap: "20px",
   },
-  links: {
+
+  right: {
     display: "flex",
     gap: "15px",
+    alignItems: "center",
   },
   link: {
     textDecoration: "none",
-    color: "white",
-  },
-  active: {
-    textDecoration: "none",
-    color: "blue",
-    fontWeight: "bold",
-  },
+    color: "#333",
+    fontWeight: "500",
+  }
 };

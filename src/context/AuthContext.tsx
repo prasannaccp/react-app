@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { authService } from "@/services/authService";
 
 type User = {
   email: string;
@@ -13,30 +14,48 @@ type AuthContextType = {
   logout: () => void;
 };
 
-const AuthContext = createContext<AuthContextType | null>(null);
+export const AuthContext = createContext<AuthContextType | null>(null);
 
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [mounted, setMounted] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
+ const [user, setUser] = useState<User | null>(null);
 
-    if (token) {
-      setUser({ email: "restored-user" }); 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setMounted(true);
+    const storedUser = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
+    if (token && storedUser) {
+      setUser({ email: storedUser });
+    }else{
+      router.push("/login")
     }
   }, []);
 
-  const login = (email: string, password: string) => {
-    if (email && password) {
-      setUser({ email });
+  if (!mounted) return null;
+
+  const login = async (email: string, password: string) => {
+    try {
+      const data = await authService.login(email, password);
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", email);
+
+      setUser( {email});
+
       router.push("/dashboard");
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const logout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
     setUser(null);
     router.push("/login");
   };
@@ -49,7 +68,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAuth() {
+
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used inside AuthProvider");
   return context;
+
 }

@@ -10,33 +10,28 @@ export default function CreateQuotePage() {
   const [age, setAge] = useState("");
   const [vehicle, setVehicle] = useState("");
 
-  
+  const handleSubmit = async () => {
+      const ageNum = Number(age);
 
-const handleSubmit = async () => {
-    const ageNum = Number(age);
+      const calculatedPremium  = ageNum < 25 ? 500 : 300;
 
-    const calculatedPremium  = ageNum < 25 ? 500 : 300;
+      setPremium(calculatedPremium.toString());
 
-    setPremium(calculatedPremium.toString());
+      await addQuote({
+          name,
+          age: ageNum,
+          vehicle,
+          premium: calculatedPremium 
+      });
 
-    await addQuote({
-        name,
-        age: ageNum,
-        vehicle,
-        premium: calculatedPremium 
-    });
-
-    setName("");
-    setAge("");
-    setVehicle("");
-};
-
+      setName("");
+      setAge("");
+      setVehicle("");
+  };
 
   return (
     <>
-    <div>
-      <h1>Create Quote</h1>
-
+      <h1 className="text-3xl font-bold">Create Quote</h1>
       <input style={{marginRight:"20px"}}
         placeholder="Name"
         value={name}
@@ -58,10 +53,6 @@ const handleSubmit = async () => {
       <button onClick={handleSubmit}>
         Submit Quote
       </button>
-    </div>
-    <div>
-        <h3>Your premium would be : {premium}</h3>
-    </div>
     </>
   );
 }
